@@ -1,0 +1,791 @@
+<!-- HEre I tried to combine all the code(HTML structure, CSS styles, and JavaScript logic) combined into one single index.html file instead of separate files, to keep the project simple and easy to submit. Other files are also uploaded which I used while coding-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GitHub Issues Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Inter',sans-serif; background:#f0f2f5; color:#1f2328; min-height:100vh; -webkit-font-smoothing:antialiased; }
+
+  @keyframes fadeUp  { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes cardIn  { from{opacity:0;transform:translateY(8px)}  to{opacity:1;transform:translateY(0)} }
+  @keyframes spin    { to{transform:rotate(360deg)} }
+  @keyframes fadeIn  { from{opacity:0} to{opacity:1} }
+  @keyframes modalUp { from{opacity:0;transform:translateY(12px) scale(0.98)} to{opacity:1;transform:none} }
+
+  #loginPage {
+    display:flex; align-items:center; justify-content:center;
+    min-height:100vh;
+    background:#f0f2f5;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -20%, rgba(99,102,241,0.10), transparent),
+      radial-gradient(ellipse 60% 40% at 80% 110%, rgba(139,92,246,0.07), transparent);
+  }
+
+  .login-box {
+    background:#fff; border:1px solid #e2e8f0; border-radius:16px;
+    padding:52px 48px; width:100%; max-width:440px;
+    box-shadow:0 4px 24px rgba(0,0,0,0.08);
+    animation:fadeUp .45s ease both;
+  }
+
+  .login-logo {
+    display:flex; flex-direction:column; align-items:center;
+    gap:14px; margin-bottom:32px; text-align:center;
+  }
+  .login-logo img { width:68px; height:68px; border-radius:50%; }
+  .login-logo h1  { font-size:1.55rem; font-weight:700; color:#1f2328; letter-spacing:-0.3px; }
+  .login-logo p   { font-size:0.92rem; color:#64748b; line-height:1.5; }
+
+  .login-error {
+    display:none; background:#fef2f2; border:1px solid #fca5a5;
+    border-radius:8px; padding:10px 14px; color:#dc2626;
+    font-size:0.84rem; margin-bottom:16px; text-align:center;
+  }
+
+  .form-group { margin-bottom:18px; }
+  .form-group label {
+    display:block; font-size:0.88rem; font-weight:600;
+    color:#374151; margin-bottom:7px;
+  }
+  .form-group input {
+    width:100%; background:#f9fafb; border:1px solid #d1d5db;
+    border-radius:8px; padding:12px 16px; color:#1f2328;
+    font-family:'Inter',sans-serif; font-size:0.95rem; outline:none;
+    transition:border-color .2s, box-shadow .2s;
+  }
+  .form-group input:focus {
+    border-color:#6366f1; box-shadow:0 0 0 3px rgba(99,102,241,0.12);
+    background:#fff;
+  }
+
+  .btn-signin {
+    width:100%; background:#4f46e5; color:#fff; border:none;
+    border-radius:8px; padding:13px; font-family:'Inter',sans-serif;
+    font-size:1rem; font-weight:600; cursor:pointer; margin-top:4px;
+    transition:background .2s, transform .1s;
+  }
+  .btn-signin:hover  { background:#4338ca; }
+  .btn-signin:active { transform:scale(.98); }
+
+  .demo-credentials {
+    margin-top:22px; padding:14px 16px;
+    background:#f8fafc; border:1px solid #e2e8f0;
+    border-radius:8px; font-size:0.82rem; color:#64748b;
+  }
+  .demo-credentials strong {
+    color:#6366f1; display:block; margin-bottom:8px;
+    font-size:0.72rem; text-transform:uppercase; letter-spacing:.6px;
+  }
+  .demo-line { display:flex; justify-content:space-between; margin-top:5px; }
+  .demo-val  { color:#059669; font-family:monospace; font-weight:600; }
+
+  #mainApp { display:none; min-height:100vh; }
+
+  .navbar {
+    background:#fff; border-bottom:1px solid #e2e8f0;
+    padding:0 28px; height:64px;
+    display:flex; align-items:center; justify-content:space-between; gap:16px;
+    position:sticky; top:0; z-index:200;
+    box-shadow:0 1px 3px rgba(0,0,0,0.06);
+  }
+
+  .nav-brand {
+    display:flex; align-items:center; gap:10px;
+    text-decoration:none; color:#1f2328; flex-shrink:0;
+  }
+  .nav-brand img { width:32px; height:32px; border-radius:50%; }
+  .nav-brand span { font-weight:700; font-size:1.05rem; letter-spacing:-0.2px; }
+
+  .nav-center {
+    flex:1; max-width:480px; margin:0 24px;
+  }
+  .search-wrapper { position:relative; display:flex; align-items:center; }
+  .search-icon {
+    position:absolute; left:12px; width:16px; height:16px;
+    color:#94a3b8; pointer-events:none;
+  }
+  .nav-search-input {
+    width:100%; background:#f8fafc; border:1px solid #e2e8f0;
+    border-radius:8px; padding:9px 14px 9px 36px; color:#1f2328;
+    font-family:'Inter',sans-serif; font-size:0.9rem; outline:none;
+    transition:border-color .2s, box-shadow .2s;
+  }
+  .nav-search-input:focus {
+    border-color:#6366f1; box-shadow:0 0 0 3px rgba(99,102,241,0.10);
+    background:#fff;
+  }
+
+  .nav-right-btns { display:flex; align-items:center; gap:10px; }
+
+  .btn-search {
+    background:#6366f1; color:#fff; border:none; border-radius:8px;
+    padding:9px 20px; font-family:'Inter',sans-serif; font-size:0.88rem;
+    font-weight:600; cursor:pointer; transition:background .2s; white-space:nowrap;
+  }
+  .btn-search:hover { background:#4f46e5; }
+
+  .btn-new-issue {
+    background:#4f46e5; color:#fff; border:none; border-radius:8px;
+    padding:9px 18px; font-family:'Inter',sans-serif; font-size:0.88rem;
+    font-weight:600; cursor:pointer; white-space:nowrap; display:flex;
+    align-items:center; gap:6px; transition:background .2s;
+  }
+  .btn-new-issue:hover { background:#4338ca; }
+
+  .btn-logout {
+    background:transparent; border:1px solid #e2e8f0; color:#64748b;
+    border-radius:8px; padding:8px 16px; font-family:'Inter',sans-serif;
+    font-size:0.84rem; cursor:pointer; transition:all .2s; white-space:nowrap;
+  }
+  .btn-logout:hover { border-color:#ef4444; color:#ef4444; }
+
+  .main-content { padding:28px 28px; max-width:1440px; margin:0 auto; }
+
+  .tabs-section {
+    background:#fff; border:1px solid #e2e8f0; border-radius:14px;
+    margin-bottom:18px; padding:16px 20px;
+  }
+
+  .tabs-header { display:flex; align-items:center; gap:8px; }
+
+  .tab-btn {
+    display:inline-flex; align-items:center; gap:7px;
+    background:transparent; border:1px solid #e2e8f0; border-radius:8px;
+    padding:9px 20px; color:#64748b; font-family:'Inter',sans-serif;
+    font-size:0.9rem; font-weight:500; cursor:pointer; transition:all .2s;
+  }
+  .tab-btn:hover { background:#f1f5f9; color:#1f2328; border-color:#cbd5e1; }
+  .tab-btn.active {
+    background:#4f46e5; border-color:#4f46e5; color:#fff; font-weight:600;
+  }
+  .tab-btn img { width:16px; height:16px; }
+
+  .tab-count {
+    background:rgba(255,255,255,0.25); border-radius:20px;
+    padding:1px 8px; font-size:0.75rem; font-weight:700;
+  }
+  .tab-btn:not(.active) .tab-count {
+    background:#f1f5f9; color:#64748b;
+  }
+
+  .info-bar {
+    background:#fff; border:1px solid #e2e8f0; border-radius:14px;
+    padding:20px 24px; margin-bottom:24px;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+
+  .info-bar-left { display:flex; align-items:center; gap:16px; }
+  .info-bar-icon {
+    width:48px; height:48px; border-radius:50%;
+    background:linear-gradient(135deg,#e0e7ff,#ede9fe);
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .info-bar-icon img { width:26px; height:26px; }
+  .info-bar-title { font-size:1.25rem; font-weight:700; color:#1f2328; }
+  .info-bar-sub   { font-size:0.85rem; color:#64748b; margin-top:2px; }
+
+  .info-bar-right { display:flex; align-items:center; gap:18px; }
+  .legend-item {
+    display:flex; align-items:center; gap:6px;
+    font-size:0.88rem; font-weight:500; color:#374151;
+  }
+  .legend-dot { width:11px; height:11px; border-radius:50%; }
+  .legend-dot.open   { background:#22c55e; }
+  .legend-dot.closed { background:#a855f7; }
+
+  .search-tag {
+    display:inline-flex; align-items:center; gap:5px;
+    background:#eef2ff; border:1px solid #c7d2fe; border-radius:20px;
+    padding:3px 10px; font-size:0.78rem; color:#4f46e5;
+  }
+
+  .spinner-container {
+    display:flex; flex-direction:column; align-items:center;
+    justify-content:center; padding:64px 20px; gap:14px;
+    color:#94a3b8; font-size:0.9rem;
+  }
+  .spinner {
+    width:36px; height:36px; border:3px solid #e2e8f0;
+    border-top-color:#6366f1; border-radius:50%;
+    animation:spin .75s linear infinite;
+  }
+
+  .cards-grid {
+    display:grid; grid-template-columns:repeat(4,1fr);
+    gap:16px; padding:0;
+  }
+
+  .issue-card {
+    background:#fff;
+    border:1px solid #e2e8f0;
+    border-top-width:4px;
+    border-radius:12px;
+    padding:18px;
+    cursor:pointer;
+    display:flex; flex-direction:column; gap:12px;
+    animation:cardIn .3s ease both;
+    transition:transform .15s, box-shadow .15s;
+  }
+  .issue-card:hover {
+    transform:translateY(-2px);
+    box-shadow:0 8px 24px rgba(0,0,0,0.10);
+  }
+  .issue-card.open   { border-top-color:#22c55e; }
+  .issue-card.closed { border-top-color:#a855f7; }
+
+  /* card status text badge */
+  .card-status-text {
+    display:inline-flex; align-items:center; gap:5px;
+    padding:3px 10px; border-radius:20px;
+    font-size:0.74rem; font-weight:600;
+  }
+  .card-status-text.open   { background:#dcfce7; color:#16a34a; border:1px solid #86efac; }
+  .card-status-text.closed { background:#f3e8ff; color:#9333ea; border:1px solid #d8b4fe; }
+
+  /* card top row: status icon + priority */
+  .card-top {
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .card-status-icon {
+    width:28px; height:28px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+  }
+  .card-status-icon.open {
+    background:#dcfce7; color:#16a34a;
+  }
+  .card-status-icon.closed {
+    background:#f3e8ff; color:#9333ea;
+  }
+  .card-status-icon svg { width:16px; height:16px; }
+
+  .card-priority-badge {
+    padding:4px 12px; border-radius:20px;
+    font-size:0.76rem; font-weight:700; letter-spacing:.3px;
+    font-family:'Inter',sans-serif;
+  }
+  .card-priority-badge.high   { background:#fee2e2; color:#dc2626; }
+  .card-priority-badge.medium { background:#fef9c3; color:#ca8a04; }
+  .card-priority-badge.low    { background:#f1f5f9; color:#64748b; }
+
+  /* card title */
+  .card-title {
+    font-size:0.97rem; font-weight:600; color:#1f2328; line-height:1.45;
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+  }
+
+  /* card description */
+  .card-desc {
+    font-size:0.83rem; color:#64748b; line-height:1.55;
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+  }
+
+  /* label tags */
+  .card-labels { display:flex; flex-wrap:wrap; gap:6px; }
+  .label-tag {
+    display:inline-flex; align-items:center; gap:4px;
+    padding:3px 10px; border-radius:20px;
+    font-size:0.73rem; font-weight:600;
+  }
+  .label-bug         { background:#fee2e2; color:#dc2626; border:1px solid #fca5a5; }
+  .label-enhancement { background:#dcfce7; color:#16a34a; border:1px solid #86efac; }
+  .label-helpwanted  { background:#fff7ed; color:#ea580c; border:1px solid #fdba74; }
+  .label-goodfirst   { background:#eff6ff; color:#2563eb; border:1px solid #93c5fd; }
+  .label-feature     { background:#fdf4ff; color:#9333ea; border:1px solid #d8b4fe; }
+  .label-documentation { background:#f5f3ff; color:#7c3aed; border:1px solid #c4b5fd; }
+  .label-default     { background:#f1f5f9; color:#475569; border:1px solid #cbd5e1; }
+
+  /* card divider + footer */
+  .card-divider { height:1px; background:#f1f5f9; }
+
+  .card-footer { display:flex; flex-direction:column; gap:5px; }
+  .card-footer-row {
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+  }
+  .card-footer-label {
+    font-size:0.72rem; color:#94a3b8; font-weight:600;
+    text-transform:uppercase; letter-spacing:.3px; flex-shrink:0;
+  }
+  .card-footer-val {
+    font-size:0.78rem; color:#374151; font-weight:500; text-align:right;
+  }
+
+  /* empty state */
+  .empty-state {
+    display:flex; flex-direction:column; align-items:center;
+    padding:64px 20px; color:#94a3b8; gap:12px; font-size:0.9rem;
+  }
+  .empty-state svg { width:48px; height:48px; opacity:.3; }
+
+
+  .modal-overlay {
+    display:none; position:fixed; inset:0;
+    background:rgba(15,23,42,0.45); z-index:1000;
+    backdrop-filter:blur(4px); align-items:center; justify-content:center;
+    padding:20px; animation:fadeIn .2s ease;
+  }
+  .modal-overlay.open { display:flex; }
+
+  .modal-box {
+    background:#fff; border-radius:16px; width:100%; max-width:660px;
+    max-height:90vh; overflow-y:auto;
+    box-shadow:0 24px 64px rgba(0,0,0,0.18);
+    animation:modalUp .25s ease both;
+  }
+
+  .modal-header {
+    padding:28px 28px 20px; border-bottom:1px solid #f1f5f9;
+  }
+  .modal-title {
+    font-size:1.3rem; font-weight:700; color:#1f2328; line-height:1.4; margin-bottom:12px;
+  }
+  .modal-meta-top {
+    display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+    font-size:0.84rem; color:#64748b;
+  }
+  .modal-status-badge {
+    padding:4px 12px; border-radius:20px;
+    font-size:0.8rem; font-weight:700;
+  }
+  .modal-status-badge.open   { background:#dcfce7; color:#16a34a; }
+  .modal-status-badge.closed { background:#f3e8ff; color:#9333ea; }
+  .modal-meta-dot { color:#cbd5e1; }
+
+  .modal-body {
+    padding:22px 28px; display:flex; flex-direction:column; gap:18px;
+  }
+
+  .modal-labels { display:flex; flex-wrap:wrap; gap:8px; }
+
+  .modal-desc {
+    font-size:0.9rem; color:#374151; line-height:1.75;
+    background:#f8fafc; border:1px solid #e2e8f0;
+    border-radius:10px; padding:16px 18px;
+  }
+
+  .modal-info-grid {
+    display:grid; grid-template-columns:1fr 1fr; gap:16px;
+  }
+  .modal-info-item { display:flex; flex-direction:column; gap:4px; }
+  .modal-info-label {
+    font-size:0.78rem; color:#94a3b8; font-weight:600;
+    text-transform:uppercase; letter-spacing:.4px;
+  }
+  .modal-info-value {
+    font-size:0.95rem; color:#1f2328; font-weight:600;
+  }
+  .modal-priority-badge {
+    display:inline-flex; padding:5px 14px; border-radius:20px;
+    font-size:0.82rem; font-weight:700;
+  }
+  .modal-priority-badge.high   { background:#fee2e2; color:#dc2626; }
+  .modal-priority-badge.medium { background:#fef9c3; color:#ca8a04; }
+  .modal-priority-badge.low    { background:#f1f5f9; color:#64748b; }
+
+  .modal-footer {
+    padding:18px 28px; border-top:1px solid #f1f5f9;
+    display:flex; justify-content:flex-end;
+  }
+  .btn-modal-close {
+    background:#4f46e5; color:#fff; border:none; border-radius:8px;
+    padding:10px 28px; font-family:'Inter',sans-serif; font-size:0.95rem;
+    font-weight:600; cursor:pointer; transition:background .2s;
+  }
+  .btn-modal-close:hover { background:#4338ca; }
+
+  @media(max-width:1280px) { .cards-grid { grid-template-columns:repeat(3,1fr); } }
+  @media(max-width:960px)  { .cards-grid { grid-template-columns:repeat(2,1fr); } }
+  @media(max-width:640px)  {
+    .navbar { padding:0 14px; height:58px; }
+    .nav-brand span, .btn-new-issue span { display:none; }
+    .nav-center { margin:0 10px; }
+    .main-content { padding:14px; }
+    .cards-grid { grid-template-columns:1fr; }
+    .modal-info-grid { grid-template-columns:1fr; }
+    .info-bar { flex-direction:column; align-items:flex-start; gap:12px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="loginPage">
+  <div class="login-box">
+    <div class="login-logo">
+      <img id="githubLogoLogin" src="" alt="GitHub">
+      <h1>GitHub Issues Tracker</h1>
+      <p>Track and manage your GitHub issues with ease</p>
+    </div>
+
+    <div class="login-error" id="loginError">Invalid username or password</div>
+
+    <div class="form-group">
+      <label>Username</label>
+      <input type="text" id="usernameInput" placeholder="Enter username" autocomplete="username" value="admin">
+    </div>
+
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="passwordInput" placeholder="Enter password" autocomplete="current-password" value="admin123">
+    </div>
+
+    <button class="btn-signin" onclick="handleLogin()">Sign in</button>
+
+    <div class="demo-credentials">
+      <strong>🔑 Demo Credentials</strong>
+      <div class="demo-line"><span>Username:</span><span class="demo-val">admin</span></div>
+      <div class="demo-line"><span>Password:</span><span class="demo-val">admin123</span></div>
+    </div>
+  </div>
+</div>
+
+<div id="mainApp">
+
+  <nav class="navbar">
+    <a class="nav-brand" href="#">
+      <img id="githubLogoNav" src="" alt="GitHub">
+      <span>GitHub Issues Tracker</span>
+    </a>
+
+    <div class="nav-center">
+      <div class="search-wrapper">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/>
+        </svg>
+        <input type="text" id="searchInput" class="nav-search-input" placeholder="Search issues…"
+          oninput="handleSearch()" onkeydown="if(event.key==='Escape'){clearSearch()}">
+      </div>
+    </div>
+
+    <div class="nav-right-btns">
+      <button class="btn-search" onclick="handleSearch()">Search</button>
+      <button class="btn-new-issue">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+        </svg>
+        <span>New Issue</span>
+      </button>
+      <button class="btn-logout" onclick="handleLogout()">Sign out</button>
+    </div>
+  </nav>
+
+  <div class="main-content">
+
+    <div class="tabs-section">
+      <div class="tabs-header">
+        <button class="tab-btn active" id="tab-all" onclick="switchTab('all')">
+          All <span class="tab-count" id="count-all">0</span>
+        </button>
+        <button class="tab-btn" id="tab-open" onclick="switchTab('open')">
+          Open <span class="tab-count" id="count-open">0</span>
+        </button>
+        <button class="tab-btn" id="tab-closed" onclick="switchTab('closed')">
+          Closed <span class="tab-count" id="count-closed">0</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="info-bar">
+      <div class="info-bar-left">
+        <div class="info-bar-icon">
+          <img id="apertureIcon" src="" alt="">
+        </div>
+        <div>
+          <div class="info-bar-title"><span id="displayCount">0</span> Issues <span id="searchLabel"></span></div>
+          <div class="info-bar-sub">Track and manage your project issues</div>
+        </div>
+      </div>
+      <div class="info-bar-right">
+        <div class="legend-item"><div class="legend-dot open"></div> Open</div>
+        <div class="legend-item"><div class="legend-dot closed"></div> Closed</div>
+      </div>
+    </div>
+
+    <div id="cardsContainer"></div>
+
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle"></div>
+      <div class="modal-meta-top" id="modalMetaTop"></div>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer">
+      <button class="btn-modal-close" onclick="closeModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const GITHUB_SRC   = 'data:image/jpeg;base64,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';
+  const OPEN_SRC     = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCAAYABgDASIAAhEBAxEB/8QAFwABAQEBAAAAAAAAAAAAAAAAAAgDBv/EACkQAAEDAgQGAwADAAAAAAAAAAEDBBECBgASFCEFFSIxMkEHCBNDY4H/xAAZAQACAwEAAAAAAAAAAAAAAAABBAIDBQb/xAAdEQACAwEBAAMAAAAAAAAAAAABAwACEQQhErHw/9oADAMBAAIRAxEAPwDP6s/AluIWi0v6/mLd8u8S1LRm8pBbt0CJpUUpO1RqHV1bAEbT2osuuE/seA8iW0BogqaIaLLlnv4xG3aPWMLh5ELMZFelYcFFTWAhGUJZqcmb+vxmPWOl6cnrJH+RhWx30zm3PY1pG5mH7/bJW+0vwHbi9ovL+sFm3Yrs0i6eNGsBu4QAmpRMDak0iaop2IB2nuxQlvciFmPfwqV5IKnUleMgSzVZ8sfx+UT6wxOtyPI7x9tioGw2T39Wvn23VrSZ2Dfz1Bi4ZpBqzduoDdwgBFKddR2pNIimatiAN570XpeElYce58voDTIT1w0Rpyx4+MRv3j3hhgMGHyDt5l/MHJOn2m+e7cQtF3YNgPm75d4lpnbxnUC3boERUmnUOmo1Dp6dgCd57MMMXVqAJpIVVdAKz//Z';
+  const CLOSED_SRC   = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCAAYABgDASIAAhEBAxEB/8QAFwABAQEBAAAAAAAAAAAAAAAAAAgCBP/EACkQAAEDAgQGAQUAAAAAAAAAAAECBBEDBgAFFCEHCBUiMTISE1FhgYL/xAAXAQADAQAAAAAAAAAAAAAAAAABAwQF/8QAHhEAAgICAgMAAAAAAAAAAAAAAQIAAwQRITFBUZH/2gAMAwEAAhEDEQA/AMcrHAO3aFotL+v5hQfOHlLUs2TxILdvQIlNRaTssqHd3bAEbT4oDrtuHLS26M5OTFMGp006Up+8R6/mIwufRC0MrLZKRkwrtPqBPqG0pj+fX9Y69Rnr7M9IGictZt6vyqufkmoHFMGUpRI2kexI28DG9jY1YqDMPfnXX0ky2utQuzJ05puAVu1rReX9YLKgxcM6RdPWbWA3cUAJVUQkbIUkSqE7EA7T5YoC2NELQzQOVJGTCu7+mVeumlU/z7frDEOVihLSoPURZWAxAk/8rPH23a9os7Bv57QYuGdINWTx1AbuKAEJprUdkKSITKtiAN580B0G3Dloc9ZcnJimRT6kdL8ftM+v4mMMMHFybUUhW1DXYwHBk/8ANPx8t2haLuwbBf0Hzh5S0zx6zUC3b0CIVTQobLUodvbsATvPhhhiKxy7bMSxJM//2Q==';
+  const APERTURE_SRC = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCAAgACADASIAAhEBAxEB/8QAGgAAAgMBAQAAAAAAAAAAAAAABAYBAwUACP/EACoQAAEDAwIEBwADAAAAAAAAAAIBAwQABREhoRJBUWEGExQxkcHRgfDx/8QAFwEAAwEAAAAAAAAAAAAAAAAAAAEEB//EACQRAAEDBAICAgMAAAAAAAAAAAECAxEABBIhBQZBUUJhYuHx/9oADAMBAAIRAxEAPwDxxDjPS5AsMApGXt27rW6Nps8N0GLhOI5BKicDeiDnrp+VNgcC2WORdFaRx0nEAUzjTKc/n4SjCC0yLatyn25IokuRwSoR55pjHvWjcJwdq3apcVgp9Sc4cywS3JE6ESY+R1rVVNtiJ8/fqqJtgtpPrFjSyZlcPELbi5Qv7/NLkyM9EkEw+CiY790pumw2L2MKZGeUW21VDNVwSCn3lN6E8Vemm2tqfHXi8pxW+Lqn+pvVHYuvWzrL1zboSjGFIKTpxEAkgeMZGxo+qbrQIJA/dd4V9NNtjtvkCpeW4jvD1TT7TeioUxi9jNhyWVFttUIATQkFPvKb0pQ5L0SQL7BqJjv2WmOFf7aT6SpMQmZXDgnG0yhb/tHXewWzrDNtcLSjGUrChpxEEAE/jJ0dH3Q06CAD/avFy0yLaltgXFIokuCyKoR55LnHvQfiBsLZY49rRxHHCcUyXGNMry+PioK7WeG4b1vgkcglVUNzRBz01/Kwpkl6XIJ981Iy27JU/Nc5at2qm04KfUnCW8sEtyDGzEmPiNb3SccAEefr1X//2Q==';
+
+  function initImages() {
+    ['githubLogoLogin','githubLogoNav'].forEach(id => document.getElementById(id).src = GITHUB_SRC);
+    ['apertureIcon'].forEach(id => document.getElementById(id).src = APERTURE_SRC);
+  }
+
+  const CREDS = { username: 'admin', password: 'admin123' };
+
+  function handleLogin() {
+    const u = document.getElementById('usernameInput').value.trim();
+    const p = document.getElementById('passwordInput').value.trim();
+    const err = document.getElementById('loginError');
+    if (u === CREDS.username && p === CREDS.password) {
+      err.style.display = 'none';
+      document.getElementById('loginPage').style.display = 'none';
+      document.getElementById('mainApp').style.display = 'block';
+      initApp();
+    } else {
+      err.style.display = 'block';
+    }
+  }
+
+  function handleLogout() {
+    document.getElementById('mainApp').style.display = 'none';
+    document.getElementById('loginPage').style.display = 'flex';
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && document.getElementById('loginPage').style.display !== 'none') handleLogin();
+  });
+
+  const API = 'https://phi-lab-server.vercel.app/api/v1/lab';
+  let allIssues = [];
+  let currentTab = 'all';
+
+  async function initApp() {
+    showSpinner();
+    try {
+      const res = await fetch(`${API}/issues`);
+      const data = await res.json();
+      allIssues = Array.isArray(data) ? data : (data.data || data.issues || []);
+      updateCounts();
+      renderCards();
+    } catch (err) {
+      console.error(err);
+      document.getElementById('cardsContainer').innerHTML = `
+        <div class="empty-state">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"/></svg>
+          <p>Failed to load issues. Check your connection.</p>
+        </div>`;
+    }
+  }
+
+  function updateCounts() {
+    const open   = allIssues.filter(i => getStatus(i) === 'open').length;
+    const closed = allIssues.filter(i => getStatus(i) === 'closed').length;
+    document.getElementById('count-all').textContent    = allIssues.length;
+    document.getElementById('count-open').textContent   = open;
+    document.getElementById('count-closed').textContent = closed;
+  }
+
+  function getStatus(issue) {
+    return (issue.status || issue.state || '').toLowerCase();
+  }
+
+  function switchTab(tab) {
+    currentTab = tab;
+    document.getElementById('searchInput').value = '';
+    document.getElementById('searchLabel').innerHTML = '';
+    ['all','open','closed'].forEach(t => {
+      document.getElementById(`tab-${t}`).classList.toggle('active', t === tab);
+    });
+    renderCards();
+  }
+
+  let searchTimeout;
+  function handleSearch() {
+    clearTimeout(searchTimeout);
+    searchTimeout = setTimeout(async () => {
+      const q = document.getElementById('searchInput').value.trim();
+      if (!q) { renderCards(); document.getElementById('searchLabel').innerHTML=''; return; }
+      showSpinner();
+      try {
+        const res = await fetch(`${API}/issues/search?q=${encodeURIComponent(q)}`);
+        const data = await res.json();
+        const results = Array.isArray(data) ? data : (data.data || data.issues || []);
+        document.getElementById('searchLabel').innerHTML = `<span class="search-tag">🔍 "${q}"</span>`;
+        document.getElementById('displayCount').textContent = results.length;
+        const html = results.map((issue,idx) => buildCard(issue,idx)).join('');
+        document.getElementById('cardsContainer').innerHTML = `<div class="cards-grid">${html}</div>`;
+      } catch {
+        renderCards([]);
+      }
+    }, 400);
+  }
+
+  function clearSearch() {
+    document.getElementById('searchInput').value = '';
+    document.getElementById('searchLabel').innerHTML = '';
+    renderCards();
+  }
+
+  function showSpinner() {
+    document.getElementById('cardsContainer').innerHTML = `
+      <div class="spinner-container">
+        <div class="spinner"></div>
+        <span>Loading issues…</span>
+      </div>`;
+  }
+
+  function labelClass(lbl) {
+    const l = (lbl || '').toLowerCase().replace(/\s+/g,'');
+    if (l.includes('bug'))                   return 'label-bug';
+    if (l.includes('enhancement'))           return 'label-enhancement';
+    if (l.includes('helpwanted') || l === 'helpwanted') return 'label-helpwanted';
+    if (l.includes('goodfirstissue'))        return 'label-goodfirst';
+    if (l.includes('feature'))               return 'label-feature';
+    if (l.includes('doc'))                   return 'label-documentation';
+    return 'label-default';
+  }
+
+  function labelIcon(lbl) {
+    const l = (lbl || '').toLowerCase();
+    if (l.includes('bug'))             return '🐛';
+    if (l.includes('enhancement'))     return '✨';
+    if (l.includes('help'))            return '🙋';
+    if (l.includes('good first'))      return '🌱';
+    if (l.includes('feature'))         return '⭐';
+    if (l.includes('doc'))             return '📄';
+    return '🏷';
+  }
+
+  function buildLabelsHtml(issue) {
+    const labels = issue.labels && Array.isArray(issue.labels)
+      ? issue.labels.map(l => typeof l === 'string' ? l : l.name)
+      : (issue.label ? [issue.label] : []);
+    if (!labels.length) return '';
+    return `<div class="card-labels">${
+      labels.map(l => `<span class="label-tag ${labelClass(l)}">${labelIcon(l)} ${escHtml(l.toUpperCase())}</span>`).join('')
+    }</div>`;
+  }
+
+  function buildCard(issue, idx) {
+    const status   = getStatus(issue);
+    const sc       = status === 'open' ? 'open' : 'closed';
+    const priority = (issue.priority || '').toLowerCase();
+    const pClass   = priority.includes('high') ? 'high' : priority.includes('med') ? 'medium' : 'low';
+    const pLabel   = (issue.priority || 'LOW').toUpperCase();
+    const author   = issue.author || issue.user?.login || 'Unknown';
+    const num      = issue.number || issue.id || (idx + 1);
+    const createdAt= issue.createdAt || issue.created_at || '';
+    const dateStr  = createdAt ? new Date(createdAt).toLocaleDateString('en-US', {month:'numeric',day:'numeric',year:'numeric'}) : '';
+    const id       = issue.id || issue._id || idx;
+
+    const statusIcon = sc === 'open'
+      ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+           <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99"/>
+         </svg>`
+      : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+           <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
+         </svg>`;
+
+    return `<div class="issue-card ${sc}" style="animation-delay:${idx*20}ms" onclick="openModal(${id})">
+      <div class="card-top">
+        <div class="card-status-icon ${sc}">${statusIcon}</div>
+        <span class="card-priority-badge ${pClass}">${pLabel}</span>
+      </div>
+      <div class="card-title">${escHtml(issue.title || 'Untitled')}</div>
+      ${(issue.description || issue.body) ? `<div class="card-desc">${escHtml(issue.description || issue.body)}</div>` : ''}
+      ${buildLabelsHtml(issue)}
+      <div class="card-divider"></div>
+      <div class="card-footer">
+        <div class="card-footer-row"><span class="card-footer-label">Status</span><span class="card-status-text ${sc}">${sc === 'open' ? '● Open' : '✓ Closed'}</span></div>
+        <div class="card-footer-row"><span class="card-footer-label">Author</span><span class="card-footer-val">${escHtml(author)}</span></div>
+        ${dateStr ? `<div class="card-footer-row"><span class="card-footer-label">Created</span><span class="card-footer-val">${dateStr}</span></div>` : ''}
+      </div>
+    </div>`;
+  }
+
+  function renderCards(issues) {
+    const source = issues !== undefined ? issues : allIssues;
+    let filtered = source;
+    if (issues === undefined && currentTab !== 'all') {
+      filtered = source.filter(i => getStatus(i) === currentTab);
+    }
+    document.getElementById('displayCount').textContent = filtered.length;
+    if (!filtered.length) {
+      document.getElementById('cardsContainer').innerHTML = `
+        <div class="empty-state">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15.182 16.318A4.486 4.486 0 0 0 12.016 15a4.486 4.486 0 0 0-3.198 1.318M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
+          <p>No issues found</p>
+        </div>`;
+      return;
+    }
+    const html = filtered.map((issue, idx) => buildCard(issue, idx)).join('');
+    document.getElementById('cardsContainer').innerHTML = `<div class="cards-grid">${html}</div>`;
+  }
+
+  async function openModal(id) {
+    document.getElementById('modalTitle').textContent = 'Loading…';
+    document.getElementById('modalMetaTop').innerHTML = '';
+    document.getElementById('modalBody').innerHTML = '<div class="spinner-container"><div class="spinner"></div></div>';
+    document.getElementById('modalOverlay').classList.add('open');
+
+    try {
+      const res = await fetch(`${API}/issue/${id}`);
+      const data = await res.json();
+      const issue = data.data || data.issue || data;
+
+      const status   = getStatus(issue);
+      const sc       = status === 'open' ? 'open' : 'closed';
+      const author   = issue.author || issue.user?.login || 'Unknown';
+      const assignee = issue.assignee || issue.assignees?.[0]?.login || author;
+      const priority = (issue.priority || 'low');
+      const pClass   = priority.toLowerCase().includes('high') ? 'high' : priority.toLowerCase().includes('med') ? 'medium' : 'low';
+      const createdAt= issue.createdAt || issue.created_at || '';
+      const dateStr  = createdAt ? new Date(createdAt).toLocaleDateString('en-US', {month:'2-digit',day:'2-digit',year:'numeric'}) : '';
+
+      document.getElementById('modalTitle').textContent = issue.title || 'Untitled Issue';
+
+      document.getElementById('modalMetaTop').innerHTML = `
+        <span class="modal-status-badge ${sc}">${sc === 'open' ? 'Opened' : 'Closed'}</span>
+        <span class="modal-meta-dot">•</span>
+        <span>${sc === 'open' ? 'Opened' : 'Closed'} by ${escHtml(author)}</span>
+        <span class="modal-meta-dot">•</span>
+        <span>${dateStr}</span>`;
+
+      document.getElementById('modalBody').innerHTML = `
+        ${buildLabelsHtml(issue)}
+        ${(issue.description || issue.body) ? `<div class="modal-desc">${escHtml(issue.description || issue.body)}</div>` : ''}
+        <div class="modal-info-grid">
+          <div class="modal-info-item">
+            <div class="modal-info-label">Assignee:</div>
+            <div class="modal-info-value">${escHtml(assignee)}</div>
+          </div>
+          <div class="modal-info-item">
+            <div class="modal-info-label">Priority:</div>
+            <div class="modal-info-value">
+              <span class="modal-priority-badge ${pClass}">${escHtml(priority.toUpperCase())}</span>
+            </div>
+          </div>
+        </div>`;
+    } catch {
+      document.getElementById('modalBody').innerHTML = '<div class="empty-state"><p>Failed to load issue details.</p></div>';
+    }
+  }
+
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('open');
+  }
+
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+  function escHtml(str) {
+    return String(str ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  initImages();
+</script>
+</body>
+</html>
