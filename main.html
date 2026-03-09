@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Issues — GitHub Issues Tracker</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+<body class="main-body">
+
+  <nav class="navbar">
+    <div class="nav-brand">
+      <img id="navLogo" src="" alt="GitHub" />
+      <span class="nav-title">Issues Tracker</span>
+    </div>
+
+    <div class="nav-right">
+      <div class="search-wrapper">
+        <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" fill="none"
+          viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/>
+        </svg>
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="Search issues…"
+          autocomplete="off"
+        />
+      </div>
+      <button class="btn-search" id="searchBtn">Search</button>
+      <button class="btn-logout" id="logoutBtn">Sign out</button>
+    </div>
+  </nav>
+
+  <main class="main-content">
+
+    <div class="page-header">
+      <h2>
+        <img id="apertureIcon" src="" alt="" />
+        Repository Issues
+      </h2>
+    </div>
+
+    <section class="tabs-section">
+
+      <div class="tabs-header">
+        <button class="tab-btn active" data-tab="all" id="tab-all">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+            stroke-width="2" stroke="currentColor" width="15" height="15">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75Zm.375
+              0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0ZM3.75 12h.007v.008H3.75V12Zm.375
+              0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm-.375 5.25h.007v.008H3.75v-.008Zm.375
+              0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z"/>
+          </svg>
+          All
+          <span class="tab-count" id="count-all">0</span>
+        </button>
+
+        <button class="tab-btn" data-tab="open" id="tab-open">
+          <img id="openTabIcon" src="" alt="Open" />
+          Open
+          <span class="tab-count" id="count-open">0</span>
+        </button>
+
+        <button class="tab-btn" data-tab="closed" id="tab-closed">
+          <img id="closedTabIcon" src="" alt="Closed" />
+          Closed
+          <span class="tab-count" id="count-closed">0</span>
+        </button>
+      </div>
+
+      <div class="stats-row">
+        <div class="stats-left">
+          <img id="apertureSmall" src="" alt="" width="15" height="15" />
+          <strong id="displayCount">0</strong>
+          <span>issues found</span>
+          <span id="searchLabel"></span>
+        </div>
+        <div class="stats-right">
+          <span class="status-pill open-pill">
+            <img id="openBadge" src="" alt="" width="13" height="13" /> Open
+          </span>
+          <span class="status-pill closed-pill">
+            <img id="closedBadge" src="" alt="" width="13" height="13" /> Closed
+          </span>
+        </div>
+      </div>
+
+      <div id="cardsContainer"></div>
+
+    </section>
+  </main>
+
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalTitle">Loading…</h3>
+        <button class="modal-close" id="modalCloseBtn">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer" id="modalFooter"></div>
+    </div>
+  </div>
+
+  <script src="assets/images.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/modal.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/app.js"></script>
+
+</body>
+</html>
